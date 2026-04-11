@@ -1,37 +1,43 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Amiri, Cairo } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Z.ai Code Scaffold - AI-Powered Development",
-  description: "Modern Next.js scaffold optimized for AI-powered development with Z.ai. Built with TypeScript, Tailwind CSS, and shadcn/ui.",
-  keywords: ["Z.ai", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "AI development", "React"],
-  authors: [{ name: "Z.ai Team" }],
+  title: "وحد الله | إرث من العراقة والصناعة اليدوية الفاخرة",
+  description:
+    "سبح فاتوران وكهرمان ويُسر مصنوعة يدويًا بأعلى معايير الحرفية التركية العثمانية. أكثر من 21 عامًا من الخبرة في صناعة المسبحات الفاخرة.",
+  keywords: [
+    "سبح",
+    "فاتیوران",
+    "كهرمان",
+    "يُسر",
+    "مسبحة",
+    "سبحة يدوية",
+    "Wahed Bellah",
+    "صناعة يدوية",
+    "حرفية تركية",
+  ],
   icons: {
     icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
   },
   openGraph: {
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
-    url: "https://chat.z.ai",
-    siteName: "Z.ai",
+    title: "وحد الله | إرث من العراقة والصناعة اليدوية الفاخرة",
+    description: "سبح فاتوران وكهرمان ويُسر مصنوعة يدويًا بأعلى معايير الحرفية التركية العثمانية.",
     type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
   },
 };
 
@@ -41,12 +47,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${amiri.variable} ${cairo.variable} antialiased`}
+        style={{ background: "#0A0A0A", color: "#F5F0E8" }}
       >
         {children}
-        <Toaster />
       </body>
     </html>
   );
