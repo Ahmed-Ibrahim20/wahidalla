@@ -44,7 +44,7 @@ export default function VideoHub() {
   const [playing, setPlaying] = useState(false);
 
   return (
-    <section id="videos" className="relative py-20 sm:py-32 overflow-hidden">
+    <section id="videos" className="relative pt-10 sm:pt-16 pb-10 sm:pb-16 overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-onyx via-onyx-medium to-onyx" />
 

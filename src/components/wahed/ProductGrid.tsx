@@ -1,63 +1,19 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { ShoppingBag, Info, Flame, Star } from 'lucide-react';
+import { useState, useEffect, useRef } from "react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import {
+  ShoppingBag,
+  Flame,
+  Star,
+  ChevronLeft,
+  Sparkles,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCart } from "@/context/CartContext";
+import { allProducts, ProductData } from "@/data/products";
 
-interface Product {
-  id: number;
-  name: string;
-  material: string;
-  price: string;
-  image: string;
-  badge?: string;
-  story: string;
-  details: string[];
-  limited?: boolean;
-}
-
-const products: Product[] = [
-  {
-    id: 1,
-    name: 'سبحة الفاتوران الملكية',
-    material: 'فاتوران أصلي نادر',
-    price: '٤,٥٠٠ ج.م',
-    image: '/images/product-faturan.png',
-    badge: 'إصدار محدود',
-    story: 'أندر خامات الفاتوران في العالم، مستخرجة من قطع أثرية عثمانية أصلية يعود تاريخها إلى أكثر من ١٠٠ عام.',
-    details: ['٣٣ حبة', 'عداد ذهب عيار ١٨', 'زخرفة يدوية', 'علبة فاخرة'],
-    limited: true,
-  },
-  {
-    id: 2,
-    name: 'سبحة الكهرمان البلطقي',
-    material: 'كهرمان بحر البلطيق',
-    price: '٣,٨٠٠ ج.م',
-    image: '/images/product-amber.png',
-    badge: 'نفدت الكمية تقريبًا',
-    story: 'كهرمان بلطقي أصلي مع شموليات طبيعية فريدة، كل حبة تحمل قصة ملايين السنين.',
-    details: ['٩٩ حبة', 'تسليك فضة عيار ٩٢٥', 'شهادة أصالة', 'تغليف هدايا VIP'],
-  },
-  {
-    id: 3,
-    name: 'سبحة اليُسر السامية',
-    material: 'يُسر طبيعي ثمين',
-    price: '٦,٢٠٠ ج.م',
-    image: '/images/product-yusr.png',
-    story: 'اليُسر من أثمن الأحجار الكريمة، تُعرف بلمعانها الفريد وصلابتها الاستثنائية.',
-    details: ['٣٣ حبة', 'عداد ذهب مع خاتم', 'نقش يدوي', 'ضمان مدى الحياة'],
-    limited: true,
-  },
-  {
-    id: 4,
-    name: 'سبحة الأبنوس الذهبي',
-    material: 'أبنوس مع تذهيب يدوي',
-    price: '٢,٩٥٠ ج.م',
-    image: '/images/product-ebony.png',
-    story: 'أبنوس أفريقي فاخر مع تذهيب يدوي بخطوط عثمانية كلاسيكية، قطعة فنية بامتياز.',
-    details: ['٩٩ حبة', 'تذهيب ذهب ٢٤ قيراط', 'حفر باليد', 'كيس مخمل'],
-  },
-];
+const categories = ["الكل", "فاتوران", "كهرمان", "أحجار كريمة", "يُسر", "خشب"];
 
 function CountdownTimer() {
   const [time, setTime] = useState({ hours: 5, minutes: 47, seconds: 32 });
@@ -86,7 +42,7 @@ function CountdownTimer() {
     return () => clearInterval(interval);
   }, []);
 
-  const pad = (n: number) => n.toString().padStart(2, '0');
+  const pad = (n: number) => n.toString().padStart(2, "0");
 
   return (
     <div className="flex items-center gap-1 text-xs font-cairo" dir="ltr">
@@ -99,165 +55,311 @@ function CountdownTimer() {
   );
 }
 
-function ProductCard({ product, index }: { product: Product; index: number }) {
-  const [flipped, setFlipped] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
+function ProductCard({ product, index }: { product: ProductData; index: number }) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const { addItem } = useCart();
+  const router = useRouter();
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    addItem({
+      id: product.id,
+      name: product.name,
+      material: product.material,
+      price: product.price,
+      priceNumeric: product.priceNumeric,
+      image: product.images[0],
+    });
+  };
+
+  const handleFlip = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowDetails(!showDetails);
+  };
+
+  const handleNavigateToPDP = () => {
+    router.push(`/product/${product.id}`);
+  };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.15, duration: 0.7, ease: [0.23, 1, 0.32, 1] }}
-      className="perspective-1000 group"
-      onMouseEnter={() => {
-        if (window.innerWidth >= 768) setFlipped(true);
+      layout
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{
+        duration: 0.4,
+        ease: [0.23, 1, 0.32, 1],
       }}
+      className="group relative cursor-pointer"
+      onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
-        if (window.innerWidth >= 768) setFlipped(false);
+        setIsHovered(false);
+        setShowDetails(false);
       }}
+      onClick={handleNavigateToPDP}
     >
-      <div
-        ref={cardRef}
-        className={`relative w-full h-[440px] sm:h-[480px] transition-transform duration-700 preserve-3d ${
-          flipped ? 'rotate-y-180' : ''
-        }`}
-      >
-        {/* Front */}
-        <div className="absolute inset-0 backface-hidden rounded-2xl overflow-hidden bg-onyx-light border border-gold/10 product-card">
-          {/* Image */}
-          <div className="relative h-56 sm:h-64 overflow-hidden">
+      {/* Main Card Container */}
+      <div className="relative bg-gradient-to-b from-[#1a1a1a] to-[#0f0f0f] rounded-2xl overflow-hidden border border-[#D4AF37]/20 shadow-2xl shadow-black/50 transition-all duration-500 group-hover:border-[#D4AF37]/50 group-hover:shadow-[0_0_40px_rgba(212,175,55,0.15)] h-full flex flex-col">
+        {/* Image Section with Flip Effect */}
+        <div className="relative h-64 overflow-hidden flex-shrink-0">
+          {/* Front Image */}
+          <motion.div
+            animate={{
+              rotateY: showDetails ? 180 : 0,
+              opacity: showDetails ? 0 : 1,
+            }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
+            className="absolute inset-0"
+            style={{ backfaceVisibility: "hidden" }}
+          >
             <img
-              src={product.image}
+              src={product.images[0]}
               alt={product.name}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              loading="lazy"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-onyx-light via-transparent to-transparent" />
+            {/* Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-transparent to-transparent" />
 
-            {/* Badge */}
-            {product.badge && (
-              <div className="absolute top-3 right-3 flex items-center gap-1 px-3 py-1 rounded-full bg-crimson/90 backdrop-blur-sm">
-                <Flame className="w-3 h-3 text-gold" />
-                <span className="text-xs font-cairo font-semibold text-pearl">
-                  {product.badge}
-                </span>
-              </div>
-            )}
+            {/* Shine Effect on Hover */}
+            <motion.div
+              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12"
+              initial={{ x: "-100%" }}
+              animate={{ x: isHovered ? "100%" : "-100%" }}
+              transition={{ duration: 0.8, ease: "easeInOut" }}
+            />
+          </motion.div>
 
-            {/* Info Toggle (Mobile) */}
-            <button
-              onClick={() => setFlipped(!flipped)}
-              className="md:hidden absolute top-3 left-3 p-2 rounded-full glass"
-              aria-label="تفاصيل"
-            >
-              <Info className="w-4 h-4 text-gold" />
-            </button>
-
-            {/* Countdown for limited items */}
-            {product.limited && (
-              <div className="absolute bottom-3 right-3 flex items-center gap-2 glass rounded-full px-3 py-1.5">
-                <span className="text-[10px] text-pearl-muted font-cairo">ينتهي خلال</span>
-                <CountdownTimer />
-              </div>
-            )}
-          </div>
-
-          {/* Info */}
-          <div className="p-5 flex flex-col flex-1">
-            <p className="text-gold/60 text-xs font-cairo mb-1">{product.material}</p>
-            <h3 className="font-amiri text-lg font-bold text-pearl mb-2 leading-relaxed">
-              {product.name}
-            </h3>
-            <div className="mt-auto flex items-center justify-between">
-              <div>
-                <p className="text-gold font-cairo font-bold text-xl">{product.price}</p>
-              </div>
-              <button
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gold text-onyx text-sm font-cairo font-bold hover:bg-gold-light transition-all duration-300 hover:shadow-[0_0_20px_rgba(212,175,55,0.3)]"
-                aria-label={`أضف ${product.name} للسلة`}
-              >
-                <ShoppingBag className="w-4 h-4" />
-                أضف للسلة
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Back */}
-        <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl overflow-hidden bg-onyx-light border border-gold/20">
-          <div className="h-full p-6 flex flex-col justify-center items-center text-center">
-            <Star className="w-8 h-8 text-gold mb-4" />
-            <h3 className="font-amiri text-xl font-bold text-gold mb-4">
-              {product.name}
-            </h3>
-            <p className="text-pearl-muted text-sm font-cairo leading-relaxed mb-6">
+          {/* Back - Product Details */}
+          <motion.div
+            animate={{
+              rotateY: showDetails ? 0 : -180,
+              opacity: showDetails ? 1 : 0,
+            }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
+            className="absolute inset-0 bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] p-5 flex flex-col justify-center"
+            style={{ backfaceVisibility: "hidden" }}
+          >
+            <Star className="w-6 h-6 text-[#D4AF37] mx-auto mb-3" />
+            <p className="text-[#D4AF37]/80 text-xs font-cairo leading-relaxed text-center mb-4">
               {product.story}
             </p>
-            <div className="flex flex-wrap justify-center gap-2 mb-6">
+            <div className="flex flex-wrap justify-center gap-1.5">
               {product.details.map((d) => (
                 <span
                   key={d}
-                  className="px-3 py-1 rounded-full border border-gold/20 text-gold/70 text-xs font-cairo"
+                  className="px-2.5 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-[10px] font-cairo"
                 >
                   {d}
                 </span>
               ))}
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-gold font-cairo font-bold text-2xl">
+          </motion.div>
+
+          {/* Badge */}
+          {product.badge && (
+            <div className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#8B0000] to-[#DC143C] shadow-lg z-10">
+              <Flame className="w-3 h-3 text-white" />
+              <span className="text-[10px] font-cairo font-bold text-white tracking-wide">
+                {product.badge}
+              </span>
+            </div>
+          )}
+
+          {/* Limited Countdown */}
+          {product.limited && (
+            <div className="absolute bottom-4 right-4 flex items-center gap-2 bg-black/60 backdrop-blur-md rounded-full px-3 py-1.5 border border-[#D4AF37]/30 z-10">
+              <span className="text-[10px] text-white/70 font-cairo">
+                ينتهي خلال
+              </span>
+              <CountdownTimer />
+            </div>
+          )}
+
+          {/* Flip Button */}
+          <button
+            onClick={handleFlip}
+            className="absolute top-4 left-4 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm border border-[#D4AF37]/30 flex items-center justify-center transition-all duration-300 hover:bg-[#D4AF37]/20 hover:border-[#D4AF37] z-20"
+          >
+            <motion.div
+              animate={{ rotate: showDetails ? 180 : 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+            </motion.div>
+          </button>
+        </div>
+
+        {/* Content Section */}
+        <div className="p-5 space-y-3 flex-1 flex flex-col">
+          {/* Material Tag */}
+          <p className="text-[#D4AF37]/60 text-[11px] font-cairo tracking-wider uppercase">
+            {product.material}
+          </p>
+
+          {/* Product Name — Clickable to PDP */}
+          <h3
+            onClick={handleNavigateToPDP}
+            className="font-amiri text-lg font-bold text-white leading-relaxed group-hover:text-[#D4AF37] transition-colors duration-300 cursor-pointer hover:underline underline-offset-2 flex-1"
+          >
+            {product.name}
+          </h3>
+
+          {/* Price & CTA Row */}
+          <div className="flex items-center justify-between pt-2">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-white/40 font-cairo">
+                السعر
+              </span>
+              <span className="text-[#D4AF37] font-cairo font-bold text-xl">
                 {product.price}
               </span>
-              <button
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold text-onyx text-sm font-cairo font-bold hover:bg-gold-light transition-all"
-                aria-label={`أضف ${product.name} للسلة`}
-              >
-                <ShoppingBag className="w-4 h-4" />
-                أضف للسلة
-              </button>
             </div>
+
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleAddToCart}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-[#0a0a0a] text-sm font-cairo font-bold shadow-lg shadow-[#D4AF37]/20 hover:shadow-[#D4AF37]/40 transition-all duration-300"
+              id={`add-to-cart-${product.id}`}
+            >
+              <ShoppingBag className="w-4 h-4" />
+            اطلب نسختك
+            </motion.button>
           </div>
         </div>
+
+        {/* Bottom Accent Line */}
+        <div className="h-1 bg-gradient-to-r from-transparent via-[#D4AF37]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       </div>
     </motion.div>
   );
 }
 
 export default function ProductGrid() {
+  const [selectedCategory, setSelectedCategory] = useState("الكل");
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  const filteredProducts = allProducts.filter(
+    (p) => selectedCategory === "الكل" || p.category === selectedCategory
+  );
 
   return (
-    <section id="products" className="relative py-20 sm:py-32">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-onyx via-emerald-deep/5 to-onyx" />
+    <section id="products" className="relative pt-24 sm:pt-32 pb-12 sm:pb-16 bg-[#0a0a0a] overflow-hidden">
+      {/* Subtle Background Pattern */}
+      <div className="absolute inset-0 opacity-5">
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, #D4AF37 1px, transparent 0)`,
+            backgroundSize: "40px 40px",
+          }}
+        />
+      </div>
 
-      <div ref={ref} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header */}
+      <div
+        ref={ref}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"
+      >
+        {/* Elegant Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <span className="text-gold text-sm font-cairo tracking-widest mb-4 block">
-            ✦ المقتنيات ✦
+          {/* Decorative Top Element */}
+          <motion.div
+            className="flex items-center justify-center gap-4 mb-6"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={inView ? { opacity: 1, scale: 1 } : {}}
+            transition={{ duration: 0.6, delay: 0.2 }}
+          >
+            <div className="h-px w-16 bg-gradient-to-r from-transparent to-[#D4AF37]" />
+            <Sparkles className="w-5 h-5 text-[#D4AF37]" />
+            <div className="h-px w-16 bg-gradient-to-l from-transparent to-[#D4AF37]" />
+          </motion.div>
+
+          <span className="inline-block px-4 py-2 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-sm font-cairo tracking-widest mb-6">
+            ✦ المقتنيات الحصرية ✦
           </span>
-          <h2 className="font-amiri text-3xl sm:text-4xl md:text-5xl font-bold mb-6">
-            <span className="text-gold-gradient">جواهر</span>{' '}
-            <span className="text-pearl">الحرفية</span>
+
+          <h2 className="font-amiri text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] via-[#F5E6C8] to-[#D4AF37]">
+              جواهر
+            </span>
+            <span className="text-white mx-3">|</span>
+            <span className="text-white/90">الحرفية</span>
           </h2>
-          <p className="text-pearl-muted max-w-xl mx-auto font-cairo">
+
+          <p className="text-white/60 max-w-lg mx-auto font-cairo text-lg leading-relaxed">
             كل قطعة إرث فريد. اختر مسبحتك من مجموعة حصرية تليق بمكانتك.
           </p>
         </motion.div>
 
-        {/* Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {products.map((product, i) => (
-            <ProductCard key={product.id} product={product} index={i} />
+        {/* Category Filters */}
+        <div className="flex flex-wrap justify-center gap-3 mb-16 overflow-x-auto pb-4 no-scrollbar">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-6 py-2.5 rounded-full text-sm font-cairo font-semibold transition-all duration-500 whitespace-nowrap border ${
+                selectedCategory === cat
+                  ? "bg-gold text-onyx border-gold shadow-[0_0_20px_rgba(212,175,55,0.3)]"
+                  : "bg-white/5 text-pearl/60 border-white/10 hover:border-gold/30 hover:text-gold"
+              }`}
+            >
+              {cat}
+            </button>
           ))}
         </div>
+
+        {/* Product Grid - 4 Columns */}
+        <motion.div 
+          layout
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 min-h-[400px]"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredProducts.map((product, i) => (
+              <ProductCard key={product.id} product={product} index={i} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+
+        {/* Empty State */}
+        {filteredProducts.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center py-20"
+          >
+            <p className="text-white/40 font-cairo text-lg">لم نجد مقتنيات حالياً في هذا التصنيف.</p>
+          </motion.div>
+        )}
+
+        {/* Show More Button - Centered */}
+        {filteredProducts.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex justify-center mt-16"
+          >
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="group flex items-center gap-3 px-8 py-4 rounded-full bg-transparent border-2 border-[#D4AF37]/50 text-[#D4AF37] font-cairo font-bold text-lg hover:bg-[#D4AF37] hover:text-[#0a0a0a] transition-all duration-300 shadow-lg hover:shadow-[#D4AF37]/30"
+            >
+              <span>عرض المزيد</span>
+              <ChevronLeft className="w-5 h-5 transition-transform duration-300 group-hover:-translate-x-1" />
+            </motion.button>
+          </motion.div>
+        )}
       </div>
     </section>
   );
 }
+

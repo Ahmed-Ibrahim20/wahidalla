@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { Play, ChevronDown } from 'lucide-react';
+import { motion } from "framer-motion";
+import { Play, ChevronDown, Sparkles } from "lucide-react";
 
 export default function Hero() {
   const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-onyx"
     >
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
@@ -21,76 +21,151 @@ export default function Hero() {
           className="w-full h-full object-cover"
           loading="eager"
         />
-        {/* Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-onyx/70 via-onyx/50 to-onyx" />
-        <div className="absolute inset-0 bg-gradient-to-l from-emerald-deep/20 via-transparent to-transparent" />
+        {/* Enhanced Overlays with stronger gradients */}
+        <div className="absolute inset-0 bg-gradient-to-b from-onyx/75 via-onyx/60 to-onyx/85" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-gold/5 to-emerald-deep/10" />
+        <div className="absolute inset-0 bg-gradient-to-l from-emerald-deep/25 via-transparent to-gold/15" />
+        {/* Radial vignette for depth */}
+        <div
+          className="absolute inset-0 bg-radial-gradient opacity-30"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.4) 100%)",
+          }}
+        />
       </div>
 
-      {/* Floating decorative elements */}
+      {/* Enhanced Floating decorative elements */}
+      {/* Golden orb - main accent */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.15 }}
-        transition={{ duration: 2, delay: 1 }}
-        className="absolute top-1/4 left-10 w-32 h-32 rounded-full bg-gold blur-[80px]"
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={{ opacity: 0.25, scale: 1 }}
+        transition={{ duration: 2.5, delay: 0.2 }}
+        className="absolute top-1/4 left-10 w-40 h-40 rounded-full bg-gradient-to-br from-gold via-gold/60 to-gold/30 blur-[100px] shadow-2xl"
       />
+      {/* Emerald accent */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.1 }}
-        transition={{ duration: 2, delay: 1.5 }}
-        className="absolute bottom-1/3 right-10 w-48 h-48 rounded-full bg-emerald-deep blur-[100px]"
+        initial={{ opacity: 0, scale: 0.7 }}
+        animate={{ opacity: 0.2, scale: 1 }}
+        transition={{ duration: 3, delay: 0.5 }}
+        className="absolute bottom-1/4 right-5 w-56 h-56 rounded-full bg-gradient-to-tl from-emerald-deep via-emerald-deep/50 to-transparent blur-[120px] shadow-2xl"
+      />
+      {/* Secondary gold accent */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: 0.15, scale: 1 }}
+        transition={{ duration: 2.8, delay: 0.8 }}
+        className="absolute top-1/3 right-1/4 w-32 h-32 rounded-full bg-gold/40 blur-[80px]"
+      />
+      {/* Floating particles effect */}
+      <motion.div
+        animate={{ y: [0, -30, 0], x: [0, 20, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-1/2 left-1/3 w-20 h-20 rounded-full border border-gold/20 shadow-lg shadow-gold/10"
       />
 
       {/* Content */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center">
-        {/* Pre-heading */}
-        <motion.p
+        {/* Pre-heading with enhanced styling */}
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className="text-gold/70 text-sm sm:text-base font-cairo font-medium tracking-widest mb-6"
+          className="flex items-center justify-center gap-2 mb-6"
         >
-          أکثر من ٢١ عامًا من الحرفية العثمانية الفاخرة
-        </motion.p>
+          <motion.div
+            animate={{ scale: [1, 1.2, 1], rotate: [0, 180, 360] }}
+            transition={{ duration: 3, repeat: Infinity }}
+          >
+            <Sparkles className="w-4 h-4 text-gold" />
+          </motion.div>
+          <p className="text-transparent bg-clip-text bg-gradient-to-r from-gold via-gold/80 to-gold/60 text-sm sm:text-base font-cairo font-bold tracking-widest drop-shadow-lg">
+            {" "}
+            اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ{" "}
+          </p>
+          <motion.div
+            animate={{ scale: [1, 1.2, 1], rotate: [0, -180, -360] }}
+            transition={{ duration: 3, repeat: Infinity }}
+          >
+            <Sparkles className="w-4 h-4 text-gold" />
+          </motion.div>
+        </motion.div>
 
-        {/* Main Headline */}
+        {/* Main Headline with enhanced gradient */}
         <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 30, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 1, delay: 0.5, ease: [0.23, 1, 0.32, 1] }}
-          className="font-amiri text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-8"
+          className="font-amiri text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-8"
         >
-          <span className="text-gold-gradient">عراقة الماضي</span>
+          <motion.span
+            className="text-yellow-400 drop-shadow-[0_0_30px_rgba(255,215,0,0.5)]"
+            animate={{
+              textShadow: [
+                "0 0 30px rgba(255,215,0,0.3)",
+                "0 0 50px rgba(255,215,0,0.6)",
+                "0 0 30px rgba(255,215,0,0.3)",
+              ],
+            }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            السِّبْحَةُ هِيَ صَدِيقَةُ الصَّمْتِ…
+          </motion.span>
           <br />
-          <span className="text-pearl">وسكينة الحاضر</span>
+          <motion.span
+            className="text-yellow-300 drop-shadow-[0_0_20px_rgba(255,235,59,0.4)]"
+            animate={{
+              textShadow: [
+                "0 0 20px rgba(255,235,59,0.3)",
+                "0 0 40px rgba(255,235,59,0.5)",
+                "0 0 20px rgba(255,235,59,0.3)",
+              ],
+            }}
+            transition={{ duration: 2.5, repeat: Infinity, delay: 0.5 }}
+          >
+            حِينَ تَعْجِزُ الْكَلِمَاتُ عَنْ وَصْفِ مَا فِي الْقَلْبِ.
+          </motion.span>
         </motion.h1>
 
-        {/* Sub-headline */}
+        {/* Sub-headline with better contrast */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.8 }}
-          className="text-pearl-muted text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed font-cairo"
+          className="text-pearl/95 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed font-cairo drop-shadow-lg"
         >
-          صيغت حبةً حبة لتليق بجلال الذكر.
+          مش مجرد خرز وشكل و"ستايل لايف".. السبحة دي كائن حي بيحس بيك وتناجيه.
+          هي الحبيبة المخلصة اللي بتسكن الغضب وتشاركك الهم والفرح، وقصة عشق لا
+          يفهمها إلا المخلصين. تذكرة دايماً بالذكر، ممكن تكون سبب في فرج ورزق
+          وراحة عمرك ما تخيلتها.
           <br className="hidden sm:block" />
-          فاتوران نادر، كهرمان أصلي، ويُسر ثمين — من قلب إسطنبول إلى يدك.
         </motion.p>
 
-        {/* CTAs */}
+        {/* Enhanced CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 1.1 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          {/* Primary CTA */}
-          <a
+          {/* Primary CTA - Enhanced */}
+          <motion.a
             href="#products"
-            className="group relative inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-cairo font-bold bg-gold text-onyx hover:bg-gold-light transition-all duration-300 hover:shadow-[0_0_40px_rgba(212,175,55,0.4)] pulse-gold"
+            whileHover={{
+              scale: 1.05,
+              boxShadow: "0 0 60px rgba(212,175,55,0.6)",
+            }}
+            whileTap={{ scale: 0.98 }}
+            className="group relative inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-cairo font-bold bg-gradient-to-r from-gold to-gold-light text-onyx hover:text-onyx transition-all duration-300 shadow-[0_0_30px_rgba(212,175,55,0.3)] overflow-hidden"
           >
-            اقتنِ إرثك الآن
+            {/* Shine effect */}
+            <motion.div
+              className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-20"
+              style={{ animation: "shimmer 2s infinite" }}
+            />
+            <span className="relative z-10">اقتنِ إرثك الآن</span>
             <svg
-              className="w-4 h-4 transform rotate-180 group-hover:-translate-x-1 transition-transform"
+              className="w-4 h-4 transform rotate-180 group-hover:-translate-x-1 transition-transform relative z-10"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -102,47 +177,24 @@ export default function Hero() {
                 d="M17 8l4 4m0 0l-4 4m4-4H3"
               />
             </svg>
-          </a>
+          </motion.a>
 
-          {/* Secondary CTA - Play Video */}
-          <button
-            onClick={() => scrollTo('videos')}
-            className="group inline-flex items-center gap-3 px-6 py-4 rounded-full text-sm font-cairo font-medium text-gold border border-gold/30 hover:border-gold/60 hover:bg-gold/5 transition-all duration-300"
+          {/* Secondary CTA - Enhanced */}
+          <motion.button
+            onClick={() => scrollTo("videos")}
+            whileHover={{ scale: 1.05, borderColor: "rgba(212,175,55,1)" }}
+            whileTap={{ scale: 0.98 }}
+            className="group relative inline-flex items-center gap-3 px-6 py-4 rounded-full text-sm font-cairo font-medium text-gold border-2 border-gold/40 hover:border-gold/80 hover:bg-gold/10 transition-all duration-300 backdrop-blur-sm"
           >
-            <span className="relative flex items-center justify-center w-10 h-10 rounded-full border-2 border-gold/60 group-hover:border-gold transition-colors heartbeat">
+            <span className="relative flex items-center justify-center w-10 h-10 rounded-full border-2 border-gold/60 group-hover:border-gold group-hover:bg-gold/10 transition-all heartbeat shadow-[0_0_15px_rgba(212,175,55,0.3)]">
               <Play className="w-4 h-4 fill-gold text-gold mr-[-2px]" />
             </span>
             اكتشف أسرار الفاتوران
-          </button>
-        </motion.div>
-
-        {/* Trust Badge */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 1.5 }}
-          className="mt-12 sm:mt-16 inline-flex items-center gap-4 px-6 py-3 rounded-2xl glass"
-        >
-          <span className="flex items-center gap-1">
-            {[...Array(5)].map((_, i) => (
-              <svg
-                key={i}
-                className="w-4 h-4 text-gold"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-              >
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-            ))}
-          </span>
-          <span className="text-pearl-muted text-xs sm:text-sm font-cairo">
-            <span className="text-gold font-semibold">٤.٩</span> من أكثر من{' '}
-            <span className="text-pearl font-semibold">٢,٥٠٠+</span> عميل سعيد
-          </span>
+          </motion.button>
         </motion.div>
       </div>
 
-      {/* Scroll Indicator */}
+      {/* Enhanced Scroll Indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -150,12 +202,69 @@ export default function Hero() {
         className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
       >
         <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          animate={{ y: [0, 12, 0] }}
+          transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+          className="flex flex-col items-center"
         >
-          <ChevronDown className="w-6 h-6 text-gold/40" />
+          <motion.div
+            animate={{ opacity: [0.5, 1, 0.5] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="text-gold/60 text-xs font-cairo mb-2"
+          >
+            اسحب للأسفل
+          </motion.div>
+          <ChevronDown className="w-6 h-6 text-gold/80 drop-shadow-lg" />
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            className="mt-1"
+          >
+            <ChevronDown className="w-5 h-5 text-gold/50" />
+          </motion.div>
         </motion.div>
       </motion.div>
+
+      {/* CSS for shimmer animation */}
+      <style>{`
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+        
+        @keyframes pulse-glow {
+          0%, 100% { 
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3),
+                        0 0 60px rgba(212, 175, 55, 0.15);
+          }
+          50% { 
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.5),
+                        0 0 80px rgba(212, 175, 55, 0.25);
+          }
+        }
+        
+        .pulse-gold {
+          animation: pulse-glow 2.5s ease-in-out infinite;
+        }
+        
+        .heartbeat {
+          animation: heartbeat 1.2s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+          0%, 100% { 
+            transform: scale(1);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+          }
+          25% { 
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+          }
+          50% { 
+            transform: scale(1);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+          }
+        }
+      `}</style>
     </section>
   );
 }

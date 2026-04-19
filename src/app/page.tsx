@@ -1,38 +1,34 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import Navbar from '@/components/wahed/Navbar';
 import Hero from '@/components/wahed/Hero';
 import Heritage from '@/components/wahed/Heritage';
+import BenefitsSection from '@/components/wahed/BenefitsSection';
 import ProductGrid from '@/components/wahed/ProductGrid';
 import MarqueeProducts from '@/components/wahed/MarqueeProducts';
 import VideoHub from '@/components/wahed/VideoHub';
-import TrustAndFooter from '@/components/wahed/TrustAndFooter';
-import WhatsAppFAB from '@/components/wahed/WhatsAppFAB';
+import Philosophy from '@/components/wahed/Philosophy';
+import CounterSection from '@/components/wahed/CounterSection';
+import TrustSignals from '@/components/wahed/TrustSignals';
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-onyx">
-      <Navbar />
-
+    <div className="flex flex-col bg-onyx">
       <main className="flex-1">
         <Hero />
 
         {/* Decorative Divider */}
         <div className="section-divider mx-auto max-w-4xl" />
 
-        <Heritage />
-
-        <ProductGrid />
+        <Philosophy />
+        {/* <BenefitsSection /> */}
 
         <MarqueeProducts />
-
+        <CounterSection />
+        <ProductGrid />
         <VideoHub />
-
-        <TrustAndFooter />
+        <TrustSignals />
       </main>
-
-      <WhatsAppFAB />
 
       {/* Loading Animation */}
       <motion.div
@@ -47,9 +43,23 @@ export default function Home() {
           transition={{ duration: 0.6 }}
           className="text-center"
         >
-          <h1 className="font-amiri text-4xl sm:text-5xl font-bold text-gold-gradient mb-2">
-            وحد الله
-          </h1>
+          <motion.div
+            animate={{
+              scale: [1, 1.05, 1],
+            }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="mb-4"
+          >
+            <img
+              src="/images/logo.png"
+              alt="وحد الله"
+              className="h-28 sm:h-32 w-auto object-contain mx-auto"
+            />
+          </motion.div>
           <div className="w-16 h-px bg-gold/40 mx-auto">
             <motion.div
               initial={{ width: '0%' }}

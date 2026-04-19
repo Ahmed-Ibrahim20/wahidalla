@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter, Aref_Ruqaa, Cairo } from "next/font/google";
 import "./globals.css";
+import { CartProvider } from "@/context/CartContext";
+import CartDrawer from "@/components/wahed/CartDrawer";
+import ToastNotification from "@/components/wahed/ToastNotification";
+import Navbar from "@/components/wahed/Navbar";
+import Footer from "@/components/wahed/Footer";
+import WhatsAppFAB from "@/components/wahed/WhatsAppFAB";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -62,7 +68,16 @@ export default function RootLayout({
         className={`${playfair.variable} ${inter.variable} ${arefRuqaa.variable} ${cairo.variable} antialiased`}
         style={{ background: "#0A0A0A", color: "#F5F5F5" }}
       >
-        {children}
+        <CartProvider>
+          <Navbar />
+          <main className="flex-1">
+            {children}
+          </main>
+          <Footer />
+          <WhatsAppFAB />
+          <CartDrawer />
+          <ToastNotification />
+        </CartProvider>
       </body>
     </html>
   );
