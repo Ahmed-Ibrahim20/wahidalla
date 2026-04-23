@@ -8,7 +8,9 @@ import {
   CheckCircle2, Gem, Crown, Lock, Phone, MapPin, User,
   Building2, Package, Truck, Star, ArrowRight, Sparkles, X,
 } from "lucide-react";
+import Image from "next/image";
 import { useCart } from "@/context/CartContext";
+
 import { allProducts } from "@/data/products";
 import RecommendedCard from "@/components/wahed/RecommendedCard";
 
@@ -462,7 +464,17 @@ export default function CheckoutPage() {
                 <div className="px-6 py-4 space-y-4 max-h-72 overflow-y-auto no-scrollbar">
                   {items.map((item, i) => (
                     <div key={item.id} className="flex items-center gap-4">
-                      <img src={item.image} alt={item.name} className="w-14 h-14 rounded-xl object-cover border border-gold/20" />
+
+                      <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-gold/20">
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          className="object-cover"
+                          sizes="56px"
+                        />
+                      </div>
+
                       <div className="flex-1 min-w-0">
                         <p className="font-amiri text-sm font-bold text-white truncate">{item.name}</p>
                         <p className="font-cairo text-[10px] text-pearl-muted/50">{item.quantity} × {item.price}</p>

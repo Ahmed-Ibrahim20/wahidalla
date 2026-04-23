@@ -1,17 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, memo, useMemo, useCallback } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import {
-  ShoppingBag,
-  Flame,
-  Star,
-  ChevronLeft,
-  Sparkles,
-} from "lucide-react";
+import { ShoppingBag, Flame, Star, ChevronLeft, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { useCart } from "@/context/CartContext";
-import { allProducts, ProductData } from "@/data/products";
+import { allProducts } from "@/data/products";
+import { ProductData } from "@/types/product";
+
 
 const categories = ["الكل", "فاتوران", "كهرمان", "أحجار كريمة", "يُسر", "خشب"];
 
@@ -55,32 +52,39 @@ function CountdownTimer() {
   );
 }
 
-function ProductCard({ product, index }: { product: ProductData; index: number }) {
+const ProductCard = memo(function ProductCard({
+  product,
+}: {
+  product: ProductData;
+}) {
   const [isHovered, setIsHovered] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const { addItem } = useCart();
   const router = useRouter();
 
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    addItem({
-      id: product.id,
-      name: product.name,
-      material: product.material,
-      price: product.price,
-      priceNumeric: product.priceNumeric,
-      image: product.images[0],
-    });
-  };
+  const handleAddToCart = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      addItem({
+        id: product.id,
+        name: product.name,
+        material: product.material,
+        price: product.price,
+        priceNumeric: product.priceNumeric,
+        image: product.images[0],
+      });
+    },
+    [addItem, product]
+  );
 
-  const handleFlip = (e: React.MouseEvent) => {
+  const handleFlip = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
-    setShowDetails(!showDetails);
-  };
+    setShowDetails((prev) => !prev);
+  }, []);
 
-  const handleNavigateToPDP = () => {
+  const handleNavigateToPDP = useCallback(() => {
     router.push(`/product/${product.id}`);
-  };
+  }, [router, product.id]);
 
   return (
     <motion.div
@@ -114,11 +118,14 @@ function ProductCard({ product, index }: { product: ProductData; index: number }
             className="absolute inset-0"
             style={{ backfaceVisibility: "hidden" }}
           >
-            <img
+            <Image
               src={product.images[0]}
               alt={product.name}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              fill
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             />
+
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-transparent to-transparent" />
 
@@ -225,7 +232,7 @@ function ProductCard({ product, index }: { product: ProductData; index: number }
               id={`add-to-cart-${product.id}`}
             >
               <ShoppingBag className="w-4 h-4" />
-            اطلب نسختك
+              اطلب نسختك
             </motion.button>
           </div>
         </div>
@@ -235,19 +242,26 @@ function ProductCard({ product, index }: { product: ProductData; index: number }
       </div>
     </motion.div>
   );
-}
+});
+
 
 export default function ProductGrid() {
   const [selectedCategory, setSelectedCategory] = useState("الكل");
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
-  const filteredProducts = allProducts.filter(
-    (p) => selectedCategory === "الكل" || p.category === selectedCategory
+  const filteredProducts = useMemo(
+    () => allProducts.filter(
+      (p) => selectedCategory === "الكل" || p.category === selectedCategory,
+    ),
+    [selectedCategory]
   );
 
   return (
-    <section id="products" className="relative pt-24 sm:pt-32 pb-12 sm:pb-16 bg-[#0a0a0a] overflow-hidden">
+    <section
+      id="products"
+      className="relative pt-24 sm:pt-32 pb-12 sm:pb-16 bg-[#0a0a0a] overflow-hidden"
+    >
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div
@@ -317,13 +331,13 @@ export default function ProductGrid() {
         </div>
 
         {/* Product Grid - 4 Columns */}
-        <motion.div 
+        <motion.div
           layout
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 min-h-[400px]"
         >
           <AnimatePresence mode="popLayout">
-            {filteredProducts.map((product, i) => (
-              <ProductCard key={product.id} product={product} index={i} />
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
             ))}
           </AnimatePresence>
         </motion.div>
@@ -335,7 +349,9 @@ export default function ProductGrid() {
             animate={{ opacity: 1 }}
             className="text-center py-20"
           >
-            <p className="text-white/40 font-cairo text-lg">لم نجد مقتنيات حالياً في هذا التصنيف.</p>
+            <p className="text-white/40 font-cairo text-lg">
+              لم نجد مقتنيات حالياً في هذا التصنيف.
+            </p>
           </motion.div>
         )}
 
@@ -362,4 +378,3 @@ export default function ProductGrid() {
     </section>
   );
 }
-

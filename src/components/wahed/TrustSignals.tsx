@@ -3,6 +3,7 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState } from "react";
 import { Shield, Truck, Lock, X, Quote, ZoomIn } from "lucide-react";
+import Image from "next/image";
 
 const testimonials = [
   {
@@ -82,10 +83,12 @@ export default function TrustSignals() {
                     setSelectedName(t.name);
                   }}
                 >
-                  <img
+                  <Image
                     src={t.image}
                     alt={`صورة من ${t.name}`}
-                    className="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+                    fill
+                    className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 768px) 100vw, 33vw"
                   />
                   {/* Overlay */}
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
@@ -181,11 +184,14 @@ export default function TrustSignals() {
               className="relative max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar bg-onyx-medium rounded-lg shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <img
-                src={selectedImage}
-                alt="صورة العميل"
-                className="w-full h-auto object-contain block"
-              />
+              <div className="relative w-full h-[150vh]">
+                <Image
+                  src={selectedImage}
+                  alt="صورة العميل"
+                  fill
+                  className="object-contain"
+                />
+              </div>
             </motion.div>
 
             {/* Hint */}
@@ -204,3 +210,4 @@ export default function TrustSignals() {
     </>
   );
 }
+

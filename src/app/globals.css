@@ -3,20 +3,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --color-background: #0A0A0A;
-  --color-foreground: #F5F0E8;
-  --color-gold: #D4AF37;
-  --color-gold-light: #E8D48B;
-  --color-gold-dark: #B8960C;
-  --color-emerald-deep: #022B22;
-  --color-emerald-light: #064E3B;
-  --color-onyx: #0A0A0A;
-  --color-onyx-light: #1A1A1A;
+@theme {
+  --color-background: #0a0a0a;
+  --color-foreground: #f5f0e8;
+  --color-gold: #d4af37;
+  --color-gold-light: #e8d48b;
+  --color-gold-dark: #b8960c;
+  --color-emerald-deep: #022b22;
+  --color-emerald-light: #064e3b;
+  --color-onyx: #0a0a0a;
+  --color-onyx-light: #1a1a1a;
   --color-onyx-medium: #141414;
-  --color-pearl: #F5F0E8;
-  --color-pearl-muted: #A09888;
-  --color-crimson: #8B0000;
+  --color-pearl: #f5f0e8;
+  --color-pearl-muted: #a09888;
+  --color-crimson: #8b0000;
   --font-amiri: var(--font-amiri);
   --font-cairo: var(--font-cairo);
   --font-sans: var(--font-cairo);
@@ -28,37 +28,25 @@
    ═══════════════════════════════════════════════ */
 
 :root {
-  --gold: #D4AF37;
-  --gold-light: #E8D48B;
-  --gold-dark: #B8960C;
+  --gold: #d4af37;
+  --gold-light: #e8d48b;
+  --gold-dark: #b8960c;
   --gold-glow: 0 0 30px rgba(212, 175, 55, 0.3);
   --gold-glow-strong: 0 0 60px rgba(212, 175, 55, 0.5);
-  --onyx: #0A0A0A;
-  --onyx-light: #1A1A1A;
+  --onyx: #0a0a0a;
+  --onyx-light: #1a1a1a;
   --onyx-medium: #141414;
-  --emerald-deep: #022B22;
-  --pearl: #F5F0E8;
-  --pearl-muted: #A09888;
+  --emerald-deep: #022b22;
+  --pearl: #f5f0e8;
+  --pearl-muted: #a09888;
   --glass-bg: rgba(10, 10, 10, 0.6);
   --glass-border: rgba(212, 175, 55, 0.15);
   --radius: 0.625rem;
 }
 
-/* ─── Noise Texture Overlay ─── */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 256px 256px;
-}
+/* ─── Optimized for Performance ─── */
+/* Removed: Noise texture overlay was causing GPU strain */
+/* Using CSS custom properties for efficient theming */
 
 /* ─── Base ─── */
 * {
@@ -101,7 +89,7 @@ body {
 
 /* ─── Gold Text Gradient ─── */
 .text-gold-gradient {
-  background: linear-gradient(135deg, #D4AF37 0%, #E8D48B 50%, #D4AF37 100%);
+  background: linear-gradient(135deg, #d4af37 0%, #e8d48b 50%, #d4af37 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -142,8 +130,15 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(212,175,55,0.5), transparent, rgba(212,175,55,0.3));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  background: linear-gradient(
+    135deg,
+    rgba(212, 175, 55, 0.5),
+    transparent,
+    rgba(212, 175, 55, 0.3)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
@@ -151,8 +146,12 @@ body {
 
 /* ─── Shimmer / Shine Effect ─── */
 @keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 .shimmer {
@@ -174,8 +173,13 @@ body {
 
 /* ─── Pulse Gold ─── */
 @keyframes pulseGold {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
-  50% { box-shadow: 0 0 0 12px rgba(212, 175, 55, 0); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(212, 175, 55, 0);
+  }
 }
 .pulse-gold {
   animation: pulseGold 2s ease-in-out infinite;
@@ -183,11 +187,22 @@ body {
 
 /* ─── Heartbeat Pulse for Play Buttons ─── */
 @keyframes heartbeat {
-  0%, 100% { transform: scale(1); }
-  15% { transform: scale(1.15); }
-  30% { transform: scale(1); }
-  45% { transform: scale(1.1); }
-  60% { transform: scale(1); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.15);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+  60% {
+    transform: scale(1);
+  }
 }
 .heartbeat {
   animation: heartbeat 2s ease-in-out infinite;
@@ -195,8 +210,13 @@ body {
 
 /* ─── Float Animation ─── */
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 .float {
   animation: float 6s ease-in-out infinite;
@@ -204,8 +224,12 @@ body {
 
 /* ─── Marquee ─── */
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 .animate-marquee {
   animation: marquee 30s linear infinite;
@@ -250,7 +274,9 @@ body {
 }
 .product-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(212, 175, 55, 0.1);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(212, 175, 55, 0.1);
 }
 
 /* ─── Video Play Button ─── */
@@ -280,58 +306,4 @@ body {
 *:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-}
-
-/* ─── Bento Grid ─── */
-.bento-grid {
-  display: grid;
-  gap: 1rem;
-}
-@media (min-width: 768px) {
-  .bento-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
-  }
-}
-@media (min-width: 1024px) {
-  .bento-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.5rem;
-  }
-}
-
-/* ─── Hide scrollbar for horizontal scroll ─── */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* ─── Bento Grid ─── */
-.bento-grid {
-  display: grid;
-  gap: 1rem;
-}
-@media (min-width: 768px) {
-  .bento-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
-  }
-}
-@media (min-width: 1024px) {
-  .bento-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.5rem;
-  }
-}
-
-/* ─── Hide scrollbar for horizontal scroll ─── */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }

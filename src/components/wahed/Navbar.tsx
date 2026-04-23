@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Menu, X, Search, User } from "lucide-react";
+import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import SearchOverlay from "./SearchOverlay";
 import LoginModal from "./LoginModal";
@@ -20,6 +21,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const { totalItems, openCart } = useCart();
+  const pathname = require("next/navigation").usePathname();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -27,26 +29,31 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  if (pathname?.startsWith("/admin")) return null;
+
+
   return (
     <>
       <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled ? "glass-strong shadow-lg shadow-black/30" : "bg-transparent"
-        }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "glass-strong shadow-lg shadow-black/30" : "bg-transparent"
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
             {/* Logo */}
-            <a href="/#hero" className="flex items-center gap-2 group">
-              <img
+            <a href="/#hero" className="flex items-center gap-2 group relative h-16 sm:h-20 w-32 sm:w-40">
+              <Image
                 src="/images/logo.png"
                 alt="وحد الله"
-                className="h-14 sm:h-16 w-auto object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_0_12px_rgba(212,175,55,0.3)]"
+                fill
+                className="object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_0_12px_rgba(212,175,55,0.3)]"
+                priority
               />
             </a>
+
 
             {/* Desktop Nav */}
             <div className="hidden md:flex items-center gap-1">
@@ -136,11 +143,14 @@ export default function Navbar() {
           >
             <div className="flex flex-col h-full p-6">
               <div className="flex items-center justify-between mb-12">
-                <img
-                  src="/images/logo.png"
-                  alt="وحد الله"
-                  className="h-12 w-auto object-contain"
-                />
+                <div className="relative h-12 w-32">
+                  <Image
+                    src="/images/logo.png"
+                    alt="وحد الله"
+                    fill
+                    className="object-contain"
+                  />
+                </div>
                 <button
                   onClick={() => setMobileOpen(false)}
                   className="p-2 text-pearl-muted hover:text-gold transition-colors"
@@ -152,7 +162,7 @@ export default function Navbar() {
 
               <div className="flex flex-col gap-2 flex-1">
                 {/* Mobile Search Input Prompt */}
-                <button 
+                <button
                   onClick={() => { setMobileOpen(false); setSearchOpen(true); }}
                   className="flex items-center gap-3 w-full p-4 rounded-2xl bg-white/5 border border-white/10 text-pearl/50 font-cairo text-sm mb-6"
                 >

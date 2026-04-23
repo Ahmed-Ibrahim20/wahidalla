@@ -3,6 +3,7 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Play, Eye } from 'lucide-react';
+import Image from 'next/image';
 
 const mainVideo = {
   title: 'أسرار صناعة الفاتوران — وثائقي',
@@ -78,13 +79,14 @@ export default function VideoHub() {
             className="lg:col-span-3"
           >
             <div className="relative rounded-2xl overflow-hidden group cursor-pointer aspect-video bg-onyx-light border border-gold/10">
-              <img
+              <Image
                 src={mainVideo.thumbnail}
                 alt={mainVideo.title}
-                className={`w-full h-full object-cover transition-all duration-700 ${
+                fill
+                className={`object-cover transition-all duration-700 ${
                   playing ? 'opacity-0' : 'group-hover:scale-105'
                 }`}
-                loading="lazy"
+                sizes="(max-width: 1024px) 100vw, 60vw"
               />
 
               {!playing && (
@@ -146,11 +148,12 @@ export default function VideoHub() {
                 transition={{ delay: 0.5 + i * 0.1, duration: 0.5 }}
                 className="relative rounded-xl overflow-hidden group cursor-pointer aspect-video lg:aspect-[16/7] bg-onyx-light border border-gold/5 hover:border-gold/20 transition-all duration-300"
               >
-                <img
+                <Image
                   src={video.thumbnail}
                   alt={video.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 40vw, 20vw"
                 />
                 <div className="absolute inset-0 bg-onyx/40 group-hover:bg-onyx/30 transition-colors" />
 
@@ -184,3 +187,4 @@ export default function VideoHub() {
     </section>
   );
 }
+

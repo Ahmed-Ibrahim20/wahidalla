@@ -1,28 +1,13 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback, useEffect, memo } from "react";
 import { motion, useInView } from "framer-motion";
-import {
-  ShoppingBag,
-  Flame,
-  Star,
-  ChevronLeft,
-  Crown,
-  Gem,
-} from "lucide-react";
+import { ShoppingBag, Flame, Star, ChevronLeft, Gem } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useRouter } from "next/navigation";
-import { Swiper, SwiperSlide } from "swiper/react";
-import {
-  Navigation,
-  Pagination,
-  Autoplay,
-  EffectCoverflow,
-} from "swiper/modules";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
-import "swiper/css/effect-coverflow";
+import Image from "next/image";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 
 interface Product {
   id: number;
@@ -139,38 +124,44 @@ const bestProducts: Product[] = [
   },
 ];
 
-
-
-function ProductCard({ product }: { product: Product }) {
+// Memoized Product Card for performance
+const ProductCard = memo(function ProductCard({
+  product,
+}: {
+  product: Product;
+}) {
   const [isHovered, setIsHovered] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const { addItem } = useCart();
   const router = useRouter();
 
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    addItem({
-      id: product.id,
-      name: product.name,
-      material: product.material,
-      price: product.price,
-      priceNumeric: product.priceNumeric,
-      image: product.image,
-    });
-  };
+  const handleAddToCart = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      addItem({
+        id: product.id,
+        name: product.name,
+        material: product.material,
+        price: product.price,
+        priceNumeric: product.priceNumeric,
+        image: product.image,
+      });
+    },
+    [addItem, product],
+  );
 
-  const handleFlip = (e: React.MouseEvent) => {
+  const handleFlip = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
-    setShowDetails(!showDetails);
-  };
+    setShowDetails((prev) => !prev);
+  }, []);
 
-  const handleNavigateToPDP = () => {
+  const handleNavigateToPDP = useCallback(() => {
     router.push(`/product/${product.id}`);
-  };
+  }, [router, product.id]);
 
   return (
     <div
-      className="group relative cursor-pointer"
+      className="group relative cursor-pointer flex-shrink-0 w-[280px] sm:w-[320px]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
         setIsHovered(false);
@@ -178,44 +169,39 @@ function ProductCard({ product }: { product: Product }) {
       }}
       onClick={handleNavigateToPDP}
     >
-      {/* Main Card Container */}
       <div className="relative bg-gradient-to-b from-[#1a1a1a] to-[#0f0f0f] rounded-2xl overflow-hidden border border-[#D4AF37]/20 shadow-2xl shadow-black/50 transition-all duration-500 group-hover:border-[#D4AF37]/50 group-hover:shadow-[0_0_40px_rgba(212,175,55,0.15)]">
         {/* Image Section with Flip Effect */}
         <div className="relative h-64 overflow-hidden">
           {/* Front Image */}
-          <motion.div
-            animate={{
-              rotateY: showDetails ? 180 : 0,
-              opacity: showDetails ? 0 : 1,
-            }}
-            transition={{ duration: 0.6, ease: "easeInOut" }}
-            className="absolute inset-0"
+          <div
+            className={`absolute inset-0 transition-all duration-500 ${
+              showDetails ? "opacity-0 rotate-y-180" : "opacity-100 rotate-y-0"
+            }`}
             style={{ backfaceVisibility: "hidden" }}
           >
-            <img
+            <Image
               src={product.image}
               alt={product.name}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              fill
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
+              sizes="(max-width: 640px) 280px, 320px"
             />
+
             <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f] via-transparent to-transparent" />
 
-            {/* Shine Effect on Hover */}
-            <motion.div
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12"
-              initial={{ x: "-100%" }}
-              animate={{ x: isHovered ? "100%" : "-100%" }}
-              transition={{ duration: 0.8, ease: "easeInOut" }}
+            {/* Shine Effect on Hover - CSS only */}
+            <div
+              className={`absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12 transition-transform duration-700 ${
+                isHovered ? "translate-x-full" : "-translate-x-full"
+              }`}
             />
-          </motion.div>
+          </div>
 
           {/* Back - Product Details */}
-          <motion.div
-            animate={{
-              rotateY: showDetails ? 0 : -180,
-              opacity: showDetails ? 1 : 0,
-            }}
-            transition={{ duration: 0.6, ease: "easeInOut" }}
-            className="absolute inset-0 bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] p-5 flex flex-col justify-center"
+          <div
+            className={`absolute inset-0 bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] p-5 flex flex-col justify-center transition-all duration-500 ${
+              showDetails ? "opacity-100 rotate-y-0" : "opacity-0 -rotate-y-180"
+            }`}
             style={{ backfaceVisibility: "hidden" }}
           >
             <Star className="w-6 h-6 text-[#D4AF37] mx-auto mb-3" />
@@ -232,7 +218,7 @@ function ProductCard({ product }: { product: Product }) {
                 </span>
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Badge */}
           {product.badge && (
@@ -249,12 +235,11 @@ function ProductCard({ product }: { product: Product }) {
             onClick={handleFlip}
             className="absolute top-4 left-4 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm border border-[#D4AF37]/30 flex items-center justify-center transition-all duration-300 hover:bg-[#D4AF37]/20 hover:border-[#D4AF37] z-20"
           >
-            <motion.div
-              animate={{ rotate: showDetails ? 180 : 0 }}
-              transition={{ duration: 0.3 }}
+            <div
+              className={`transition-transform duration-300 ${showDetails ? "rotate-180" : ""}`}
             >
               <Star className="w-4 h-4 text-[#D4AF37]" />
-            </motion.div>
+            </div>
           </button>
         </div>
 
@@ -279,16 +264,14 @@ function ProductCard({ product }: { product: Product }) {
               </span>
             </div>
 
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+            <button
               onClick={handleAddToCart}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-[#0a0a0a] text-sm font-cairo font-bold shadow-lg shadow-[#D4AF37]/20 hover:shadow-[#D4AF37]/40 transition-all duration-300"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-[#0a0a0a] text-sm font-cairo font-bold shadow-lg shadow-[#D4AF37]/20 hover:shadow-[#D4AF37]/40 transition-all duration-300 hover:scale-105 active:scale-95"
               id={`marquee-add-to-cart-${product.id}`}
             >
               <ShoppingBag className="w-4 h-4" />
-             ضف لمقتنياتك
-            </motion.button>
+              ضف لمقتنياتك
+            </button>
           </div>
         </div>
 
@@ -297,14 +280,52 @@ function ProductCard({ product }: { product: Product }) {
       </div>
     </div>
   );
-}
+});
 
 export default function MarqueeProducts() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    {
+      loop: true,
+      align: "center",
+      direction: "rtl",
+      skipSnaps: false,
+    },
+    [
+      Autoplay({
+        delay: 3000,
+        stopOnInteraction: false,
+        stopOnMouseEnter: true,
+      }),
+    ],
+  );
+
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+  const scrollTo = useCallback(
+    (index: number) => emblaApi?.scrollTo(index),
+    [emblaApi],
+  );
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, onSelect]);
 
   return (
-    <section className="relative  bg-[#0a0a0a] overflow-hidden">
+    <section className="relative bg-[#0a0a0a] overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div
@@ -324,20 +345,9 @@ export default function MarqueeProducts() {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={inView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="flex justify-center mb-6"
-          >
-            {/* <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#D4AF37] to-[#B8860B] flex items-center justify-center shadow-2xl shadow-[#D4AF37]/30">
-              <Crown className="w-8 h-8 text-[#0a0a0a]" />
-            </div> */}
-          </motion.div>
-
           <span className="inline-block px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37]/20 to-[#B8860B]/20 border border-[#D4AF37]/50 text-[#D4AF37] text-sm font-cairo tracking-widest mb-4">
             ✦ المجموعة المميزة ✦
           </span>
@@ -361,138 +371,54 @@ export default function MarqueeProducts() {
           </div>
         </motion.div>
 
-        {/* Swiper Carousel with Side Navigation */}
+        {/* Embla Carousel */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.4 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
           className="relative"
         >
-          {/* Swiper Container with large padding on both sides */}
-          <div className="px-8 sm:px-8 lg:px-8 xl:px-8 ">
-            <Swiper
-              modules={[Navigation, Pagination, Autoplay, EffectCoverflow]}
-              effect="coverflow"
-              grabCursor={true}
-              centeredSlides={true}
-              initialSlide={0}
-              slidesPerView="auto"
-              dir="rtl"
-              coverflowEffect={{
-                rotate: 0,
-                stretch: 0,
-                depth: 300,
-                modifier: 1,
-                slideShadows: false,
-              }}
-              navigation={{
-                nextEl: ".swiper-button-next-custom",
-                prevEl: ".swiper-button-prev-custom",
-              }}
-              pagination={{
-                clickable: true,
-                el: ".swiper-pagination-custom",
-                bulletClass: "swiper-pagination-bullet-custom",
-                bulletActiveClass: "swiper-pagination-bullet-active-custom",
-              }}
-              autoplay={{
-                delay: 3000,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-                reverseDirection: false,
-              }}
-              loop={true}
-              speed={800}
-              className="pb-12!"
-              breakpoints={{
-                320: { slidesPerView: 1, spaceBetween: 20 },
-                480: { slidesPerView: 1.2, spaceBetween: 25 },
-                640: { slidesPerView: 1.5, spaceBetween: 30 },
-                768: { slidesPerView: 2, spaceBetween: 35 },
-                1024: { slidesPerView: 2.5, spaceBetween: 40 },
-                1280: { slidesPerView: 3, spaceBetween: 50 },
-              }}
-            >
+          {/* Left Arrow */}
+          <button
+            onClick={scrollPrev}
+            className="absolute -left-2 sm:-left-4 lg:-left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#D4AF37] to-[#B8860B] flex items-center justify-center shadow-lg shadow-[#D4AF37]/40 hover:shadow-[#D4AF37]/60 hover:scale-110 transition-all duration-300 group"
+          >
+            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-[#0a0a0a] group-hover:-translate-x-0.5 transition-transform" />
+          </button>
+
+          {/* Right Arrow */}
+          <button
+            onClick={scrollNext}
+            className="absolute -right-2 sm:-right-4 lg:-right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#D4AF37] to-[#B8860B] flex items-center justify-center shadow-lg shadow-[#D4AF37]/40 hover:shadow-[#D4AF37]/60 hover:scale-110 transition-all duration-300 group"
+          >
+            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-[#0a0a0a] rotate-180 group-hover:translate-x-0.5 transition-transform" />
+          </button>
+
+          {/* Carousel Container */}
+          <div className="overflow-hidden px-8" ref={emblaRef}>
+            <div className="flex gap-4 sm:gap-6">
               {bestProducts.map((product) => (
-                <SwiperSlide
-                  key={product.id}
-                  className="w-[280px] sm:w-[320px]!"
-                >
-                  <ProductCard product={product} />
-                </SwiperSlide>
+                <ProductCard key={product.id} product={product} />
               ))}
-            </Swiper>
+            </div>
           </div>
 
-          {/* Left Arrow - Outside swiper */}
-          <button className="swiper-button-prev-custom absolute -left-2 sm:-left-4 lg:-left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#D4AF37] to-[#B8860B] flex items-center justify-center shadow-lg shadow-[#D4AF37]/40 hover:shadow-[#D4AF37]/60 hover:scale-110 transition-all duration-300 group">
-            <svg
-              className="w-4 h-4 sm:w-5 sm:h-5 text-[#0a0a0a] group-hover:-translate-x-0.5 transition-transform"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={3}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15 19l-7-7 7-7"
+          {/* Pagination Dots */}
+          <div className="flex items-center justify-center gap-3 mt-8">
+            {bestProducts.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => scrollTo(index)}
+                className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
+                  selectedIndex === index
+                    ? "bg-[#D4AF37] border-[#D4AF37] scale-125 shadow-[0_0_10px_rgba(212,175,55,0.5)]"
+                    : "bg-[#D4AF37]/30 border-[#D4AF37]/50 hover:bg-[#D4AF37]/60"
+                }`}
               />
-            </svg>
-          </button>
-
-          {/* Right Arrow - Outside swiper */}
-          <button className="swiper-button-next-custom absolute -right-2 sm:-right-4 lg:-right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#D4AF37] to-[#B8860B] flex items-center justify-center shadow-lg shadow-[#D4AF37]/40 hover:shadow-[#D4AF37]/60 hover:scale-110 transition-all duration-300 group">
-            <svg
-              className="w-4 h-4 sm:w-5 sm:h-5 text-[#0a0a0a] group-hover:translate-x-0.5 transition-transform rotate-180"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={3}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </button>
-
-          {/* Pagination Dots - Centered Below */}
-          <div className="swiper-pagination-custom flex items-center justify-center gap-3 mt-8" />
+            ))}
+          </div>
         </motion.div>
       </div>
-
-      {/* Swiper Custom Styles */}
-      <style>{`
-        .swiper-pagination-bullet-custom {
-          width: 12px;
-          height: 12px;
-          border-radius: 50%;
-          background: rgba(212, 175, 55, 0.3);
-          border: 2px solid rgba(212, 175, 55, 0.5);
-          cursor: pointer;
-          transition: all 0.3s ease;
-        }
-        .swiper-pagination-bullet-custom:hover {
-          background: rgba(212, 175, 55, 0.6);
-          transform: scale(1.2);
-        }
-        .swiper-pagination-bullet-active-custom {
-          background: #D4AF37 !important;
-          border-color: #D4AF37;
-          transform: scale(1.3);
-          box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
-        }
-        .swiper-button-prev-custom::after,
-        .swiper-button-next-custom::after {
-          display: none;
-        }
-        .swiper-button-disabled {
-          opacity: 0.3;
-          cursor: not-allowed;
-        }
-      `}</style>
     </section>
   );
 }

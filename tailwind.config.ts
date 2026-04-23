@@ -13,6 +13,25 @@ const config: Config = {
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
+  			gold: {
+  				DEFAULT: '#d4af37',
+  				light: '#e8d48b',
+  				dark: '#b8960c'
+  			},
+  			onyx: {
+  				DEFAULT: '#0a0a0a',
+  				light: '#1a1a1a',
+  				medium: '#141414'
+  			},
+  			emerald: {
+  				deep: '#022b22',
+  				light: '#064e3b'
+  			},
+  			pearl: {
+  				DEFAULT: '#f5f0e8',
+  				muted: '#a09888'
+  			},
+  			crimson: '#8b0000',
   			card: {
   				DEFAULT: 'hsl(var(--card))',
   				foreground: 'hsl(var(--card-foreground))'
@@ -56,6 +75,10 @@ const config: Config = {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
+  		},
+  		fontFamily: {
+  			amiri: ['var(--font-amiri)'],
+  			cairo: ['var(--font-cairo)'],
   		}
   	}
   },

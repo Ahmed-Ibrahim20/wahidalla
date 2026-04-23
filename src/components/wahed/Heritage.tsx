@@ -3,6 +3,7 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Award, Gem, Clock, Shield } from 'lucide-react';
+import Image from 'next/image';
 
 const milestones = [
   { year: '٢٠٠٣', label: 'بداية الرحلة', desc: 'أول ورشة صغيرة في إسطنبول' },
@@ -58,12 +59,13 @@ export default function Heritage() {
             transition={{ duration: 1, delay: 0.2 }}
             className="relative group"
           >
-            <div className="relative overflow-hidden rounded-2xl">
-              <img
+            <div className="relative overflow-hidden rounded-2xl h-[400px] sm:h-[500px]">
+              <Image
                 src="/images/heritage.png"
                 alt="حرفي يصنع المسبحة يدويًا"
-                className="w-full h-[400px] sm:h-[500px] object-cover transition-transform duration-700 group-hover:scale-105"
-                loading="lazy"
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                sizes="(max-width: 768px) 100vw, 50vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-onyx/60 via-transparent to-transparent" />
             </div>
@@ -176,3 +178,4 @@ export default function Heritage() {
     </section>
   );
 }
+

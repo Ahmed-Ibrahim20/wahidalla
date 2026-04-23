@@ -2,6 +2,8 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import Image from "next/image";
+
 
 export default function ؤ() {
   const ref = useRef(null);
@@ -55,12 +57,16 @@ export default function ؤ() {
               className="relative overflow-hidden rounded-2xl border-stone/40 border bg-cashmere p-2 mx-auto max-w-lg"
               style={{ boxShadow: `0 20px 60px var(--shadow-onyx-light)` }}
             >
-              <img
-                src="/images/heritage.png"
-                alt="السبحة الإسلامية"
-                className="w-full h-[450px] sm:h-[550px] object-cover transition-transform duration-1000 group-hover:scale-105 rounded-xl filter saturate-[1.05] contrast-[1.02]"
-                loading="lazy"
-              />
+              <div className="relative h-[450px] sm:h-[550px] overflow-hidden rounded-xl">
+                <Image
+                  src="/images/heritage.png"
+                  alt="السبحة الإسلامية"
+                  fill
+                  className="object-cover transition-transform duration-1000 group-hover:scale-105 filter saturate-[1.05] contrast-[1.02]"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              </div>
+
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{ background: `var(--overlay-onyx-10)` }}

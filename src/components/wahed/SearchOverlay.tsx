@@ -3,8 +3,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, ShoppingBag, ArrowLeft } from "lucide-react";
-import { allProducts, ProductData } from "@/data/products";
+import Image from "next/image";
+import { allProducts } from "@/data/products";
+import { ProductData } from "@/types/product";
 import { useRouter } from "next/navigation";
+
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -89,13 +92,16 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                         }}
                         className="group flex gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 cursor-pointer hover:border-gold/30 hover:bg-white/10 transition-all"
                       >
-                        <div className="w-20 h-20 rounded-xl overflow-hidden bg-onyx flex-shrink-0 border border-white/5">
-                          <img
+                        <div className="w-20 h-20 rounded-xl overflow-hidden bg-onyx flex-shrink-0 border border-white/5 relative">
+                          <Image
                             src={product.images[0]}
                             alt={product.name}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            fill
+                            className="object-cover transition-transform duration-500 group-hover:scale-110"
+                            sizes="80px"
                           />
                         </div>
+
                         <div className="flex flex-col justify-center">
                           <h4 className="font-amiri text-lg text-pearl group-hover:text-gold transition-colors">
                             {product.name}

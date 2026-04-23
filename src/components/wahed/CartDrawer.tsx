@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Minus, Trash2, ShoppingBag, Gem, ArrowLeft } from "lucide-react";
+import Image from "next/image";
 import { useCart } from "@/context/CartContext";
+
 
 export default function CartDrawer() {
   const { items, totalItems, totalPrice, cartOpen, closeCart, removeItem, updateQuantity } =
@@ -164,15 +166,18 @@ export default function CartDrawer() {
 
                     {/* Product Image */}
                     <div
-                      className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0"
+                      className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 relative"
                       style={{ border: "1px solid rgba(212,175,55,0.15)" }}
                     >
-                      <img
+                      <Image
                         src={item.image}
                         alt={item.name}
-                        className="w-full h-full object-cover"
+                        fill
+                        className="object-cover"
+                        sizes="64px"
                       />
                     </div>
+
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">

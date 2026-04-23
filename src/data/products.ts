@@ -1,20 +1,5 @@
-export interface ProductData {
-  id: number;
-  name: string;
-  material: string;
-  price: string;
-  priceNumeric: number;
-  images: string[];
-  badge?: string;
-  story: string;
-  details: string[];
-  limited?: boolean;
-  description: string;
-  longDescription: string;
-  rating: number;
-  reviewCount: number;
-  category: "فاتوران" | "كهرمان" | "أحجار كريمة" | "يُسر" | "خشب";
-}
+import { ProductData } from "@/types/product";
+
 
 export const allProducts: ProductData[] = [
   {
@@ -28,6 +13,13 @@ export const allProducts: ProductData[] = [
       "/images/product-amber.png",
       "/images/product-yusr.png",
       "/images/product-ebony.png",
+    ],
+    media: [
+      { type: "video", url: "https://assets.mixkit.co/videos/preview/mixkit-mysterious-pale-looking-woman-with-red-hair-4885-large.mp4", poster: "/images/product-faturan.png" },
+      { type: "image", url: "/images/product-faturan.png" },
+      { type: "image", url: "/images/product-amber.png" },
+      { type: "image", url: "/images/product-yusr.png" },
+      { type: "image", url: "/images/product-ebony.png" },
     ],
     badge: "إصدار محدود",
     story: "أندر خامات الفاتوران في العالم، مستخرجة من قطع أثرية عثمانية أصلية يعود تاريخها إلى أكثر من ١٠٠ عام.",
@@ -51,6 +43,12 @@ export const allProducts: ProductData[] = [
       "/images/product-yusr.png",
       "/images/product-ebony.png",
     ],
+    media: [
+      { type: "image", url: "/images/product-amber.png" },
+      { type: "image", url: "/images/product-faturan.png" },
+      { type: "image", url: "/images/product-yusr.png" },
+      { type: "image", url: "/images/product-ebony.png" },
+    ],
     badge: "نفدت الكمية تقريبًا",
     story: "كهرمان بلطقي أصلي مع شموليات طبيعية فريدة، كل حبة تحمل قصة ملايين السنين.",
     details: ["٩٩ حبة", "تسليك فضة عيار ٩٢٥", "شهادة أصالة", "تغليف هدايا VIP"],
@@ -72,6 +70,12 @@ export const allProducts: ProductData[] = [
       "/images/product-amber.png",
       "/images/product-ebony.png",
     ],
+    media: [
+      { type: "image", url: "/images/product-yusr.png" },
+      { type: "image", url: "/images/product-faturan.png" },
+      { type: "image", url: "/images/product-amber.png" },
+      { type: "image", url: "/images/product-ebony.png" },
+    ],
     story: "اليُسر من أثمن الأحجار الكريمة، تُعرف بلمعانها الفريد وصلابتها الاستثنائية.",
     details: ["٣٣ حبة", "عداد ذهب مع خاتم", "نقش يدوي", "ضمان مدى الحياة"],
     limited: true,
@@ -92,6 +96,12 @@ export const allProducts: ProductData[] = [
       "/images/product-faturan.png",
       "/images/product-amber.png",
       "/images/product-yusr.png",
+    ],
+    media: [
+      { type: "image", url: "/images/product-ebony.png" },
+      { type: "image", url: "/images/product-faturan.png" },
+      { type: "image", url: "/images/product-amber.png" },
+      { type: "image", url: "/images/product-yusr.png" },
     ],
     story: "أبنوس أفريقي فاخر مع تذهيب يدوي بخطوط عثمانية كلاسيكية، قطعة فنية بامتياز.",
     details: ["٩٩ حبة", "تذهيب ذهب ٢٤ قيراط", "حفر باليد", "كيس مخمل"],

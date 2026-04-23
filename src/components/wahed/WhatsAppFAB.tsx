@@ -6,6 +6,10 @@ import { MessageCircle } from 'lucide-react';
 export default function WhatsAppFAB() {
   const whatsappNumber = '201064433990';
   const message = encodeURIComponent('السلام عليكم، أريد الاستفسار عن المسبحات الفاخرة.');
+  const pathname = require("next/navigation").usePathname();
+
+  if (pathname?.startsWith("/admin")) return null;
+
 
   return (
     <motion.a
